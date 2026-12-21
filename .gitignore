@@ -1,0 +1,17 @@
+# Dependencies & build output
+simulator/node_modules/
+simulator/dist/
+simulator/.vercel/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment & secrets
+.env
+.env.*
+
+# OS & editor temp files
+.DS_Store
+Thumbs.db
+~$*

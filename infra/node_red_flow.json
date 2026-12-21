@@ -1,0 +1,144 @@
+[
+  {
+    "id": "tab-smart-irrigation",
+    "type": "tab",
+    "label": "Predictive Smart Irrigation (Edge AI)",
+    "disabled": false,
+    "info": "MQTT pipeline dashboard for Predictive Smart Irrigation with Edge AI (Proposal Section 4.3)."
+  },
+  {
+    "id": "mqtt-broker-local",
+    "type": "mqtt-broker",
+    "name": "Local Mosquitto",
+    "broker": "localhost",
+    "port": "1883",
+    "clientid": "nodered-irrigation-ui",
+    "protocolVersion": "5",
+    "keepalive": "60",
+    "cleansession": true
+  },
+  {
+    "id": "mqtt-in-decisions",
+    "type": "mqtt in",
+    "z": "tab-smart-irrigation",
+    "name": "Subscribe farm/#",
+    "topic": "farm/#",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "mqtt-broker-local",
+    "x": 160,
+    "y": 140,
+    "wires": [["debug-telemetry", "fn-format-gauge", "fn-format-forecast"]]
+  },
+  {
+    "id": "debug-telemetry",
+    "type": "debug",
+    "z": "tab-smart-irrigation",
+    "name": "Live Telemetry Log",
+    "active": true,
+    "tosidebar": true,
+    "complete": "payload",
+    "x": 450,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "fn-format-gauge",
+    "type": "function",
+    "z": "tab-smart-irrigation",
+    "name": "Extract Soil Moisture %",
+    "func": "if (typeof msg.payload.sm === 'number') {\n  return { payload: Number(msg.payload.sm.toFixed(1)), topic: msg.topic };\n}\nreturn null;",
+    "outputs": 1,
+    "x": 450,
+    "y": 140,
+    "wires": [["ui-gauge-sm"]]
+  },
+  {
+    "id": "fn-format-forecast",
+    "type": "function",
+    "z": "tab-smart-irrigation",
+    "name": "Format +3h/+6h Forecast",
+    "func": "if (typeof msg.payload.pred3h === 'number') {\n  return [\n    { topic: 'Current %', payload: msg.payload.sm },\n    { topic: 'Pred +3h %', payload: msg.payload.pred3h },\n    { topic: 'Pred +6h %', payload: msg.payload.pred6h }\n  ];\n}\nreturn null;",
+    "outputs": 1,
+    "x": 460,
+    "y": 200,
+    "wires": [["ui-chart-forecast"]]
+  },
+  {
+    "id": "ui-gauge-sm",
+    "type": "ui_gauge",
+    "z": "tab-smart-irrigation",
+    "name": "Soil Moisture Gauge",
+    "group": "ui-group-live",
+    "order": 1,
+    "gtype": "gage",
+    "title": "Soil Moisture",
+    "label": "%",
+    "min": 0,
+    "max": 80,
+    "x": 730,
+    "y": 140,
+    "wires": []
+  },
+  {
+    "id": "ui-chart-forecast",
+    "type": "ui_chart",
+    "z": "tab-smart-irrigation",
+    "name": "Edge AI Moisture Forecast",
+    "group": "ui-group-live",
+    "order": 2,
+    "label": "Moisture Forecast (+3h / +6h)",
+    "chartType": "line",
+    "legend": "true",
+    "x": 740,
+    "y": 200,
+    "wires": []
+  },
+  {
+    "id": "ui-override-switch",
+    "type": "ui_dropdown",
+    "z": "tab-smart-irrigation",
+    "name": "Manual Valve Override",
+    "label": "Valve Control",
+    "group": "ui-group-live",
+    "order": 3,
+    "options": [
+      { "label": "AUTO (Edge AI)", "value": "AUTO", "type": "str" },
+      { "label": "FORCE OPEN", "value": "OPEN", "type": "str" },
+      { "label": "FORCE CLOSE", "value": "CLOSE", "type": "str" }
+    ],
+    "topic": "farm/node-1/command",
+    "x": 440,
+    "y": 280,
+    "wires": [["mqtt-out-cmd"]]
+  },
+  {
+    "id": "mqtt-out-cmd",
+    "type": "mqtt out",
+    "z": "tab-smart-irrigation",
+    "name": "Publish Override Cmd",
+    "topic": "farm/node-1/command",
+    "qos": "1",
+    "retain": "false",
+    "broker": "mqtt-broker-local",
+    "x": 740,
+    "y": 280,
+    "wires": []
+  },
+  {
+    "id": "ui-group-live",
+    "type": "ui_group",
+    "name": "Field Node Live Status",
+    "tab": "ui-tab-irrigation",
+    "order": 1,
+    "disp": true,
+    "width": "12"
+  },
+  {
+    "id": "ui-tab-irrigation",
+    "type": "ui_tab",
+    "name": "Smart Irrigation",
+    "icon": "dashboard",
+    "order": 1
+  }
+]
