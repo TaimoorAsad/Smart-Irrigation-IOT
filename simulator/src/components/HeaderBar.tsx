@@ -1,21 +1,56 @@
-import {
-  Activity,
-  Award,
-  Clock,
-  FastForward,
-  Pause,
-  Play,
-  RotateCcw,
-  Sprout,
-  Wrench,
-} from 'lucide-react';
-import { formatHourLabel } from '../engine/simulation';
+import { useRef } from 'react';
+import { Activity, Award, FastForward, Pause, Play, RotateCcw, Sprout, Wrench } from 'lucide-react';
+import { PressButton } from '../ui/PressButton';
 
 export type AppTab = 'simulator' | 'evaluation' | 'spec';
 
-interface HeaderBarProps {
+const NAV: Array<{ id: AppTab; label: string; icon: typeof Activity }> = [
+  { id: 'simulator', label: 'Live Simulator', icon: Activity },
+  { id: 'evaluation', label: 'Results & Metrics', icon: Award },
+  { id: 'spec', label: 'System Spec', icon: Wrench },
+];
+
+interface NavRailProps {
   activeTab: AppTab;
+  isPlaying: boolean;
   onTabChange: (tab: AppTab) => void;
+}
+
+export function NavRail({ activeTab, isPlaying, onTabChange }: NavRailProps) {
+  return (
+    <nav className="rail" aria-label="Primary views">
+      <div className="logo" aria-hidden>
+        <Sprout size={24} color="#1c2218" strokeWidth={2.4} />
+      </div>
+      {NAV.map(({ id, label, icon: Icon }) => (
+        <button
+          key={id}
+          type="button"
+          className={`rbtn ${activeTab === id ? 'on' : ''}`}
+          onClick={() => onTabChange(id)}
+          aria-label={label}
+          aria-current={activeTab === id ? 'page' : undefined}
+        >
+          <Icon size={21} />
+          <span className="tip">{label}</span>
+        </button>
+      ))}
+      <div className="sp" />
+      <div className={`live ${isPlaying ? 'run' : 'off'}`} title={isPlaying ? 'Simulation running' : 'Simulation paused'} />
+    </nav>
+  );
+}
+
+function dayPhase(h: number): string {
+  if (h < 5 || h >= 21) return 'Night';
+  if (h < 8) return 'Dawn';
+  if (h < 11) return 'Morning';
+  if (h < 15) return 'Midday';
+  if (h < 18) return 'Afternoon';
+  return 'Dusk';
+}
+
+interface TopBarProps {
   hourIndex: number;
   hourOfDay: number;
   isPlaying: boolean;
@@ -26,9 +61,7 @@ interface HeaderBarProps {
   onReset: () => void;
 }
 
-export function HeaderBar({
-  activeTab,
-  onTabChange,
+export function TopBar({
   hourIndex,
   hourOfDay,
   isPlaying,
@@ -37,90 +70,69 @@ export function HeaderBar({
   onSpeedChange,
   onStepHour,
   onReset,
-}: HeaderBarProps) {
+}: TopBarProps) {
+  const day = Math.floor(hourIndex / 24) + 1;
+  const isNight = hourOfDay < 6 || hourOfDay >= 18;
+
+  // Don't animate the marker backwards when the clock wraps 23 → 0
+  const prev = useRef(hourOfDay);
+  const wrapped = hourOfDay < prev.current;
+  prev.current = hourOfDay;
+
   return (
-    <header className="header-bar">
-      <div className="header-inner">
-        <div className="brand-block">
-          <div className="brand-icon">
-            <Sprout size={19} />
-          </div>
-          <div>
-            <h1 className="brand-title">Smart Irrigation AI</h1>
-            <p className="brand-subtitle">Edge TinyML IoT Simulator</p>
+    <header className="top">
+      <div className="title">
+        <h1>Smart Irrigation</h1>
+        <p>Edge TinyML field simulator · 3 nodes · LoRa → MQTT</p>
+      </div>
+
+      <div className="clock" aria-label={`Day ${day}, ${String(hourOfDay).padStart(2, '0')}:00`}>
+        <div>
+          <div className="t">{String(hourOfDay).padStart(2, '0')}:00</div>
+          <div className="d">
+            Day {day} · {dayPhase(hourOfDay)}
           </div>
         </div>
-
-        <nav className="nav-tabs" aria-label="Primary views">
-          <button
-            type="button"
-            className={`nav-tab ${activeTab === 'simulator' ? 'active' : ''}`}
-            onClick={() => onTabChange('simulator')}
-          >
-            <Activity size={14} />
-            Live Simulator
-          </button>
-          <button
-            type="button"
-            className={`nav-tab ${activeTab === 'evaluation' ? 'active' : ''}`}
-            onClick={() => onTabChange('evaluation')}
-          >
-            <Award size={14} />
-            Results &amp; Metrics
-          </button>
-          <button
-            type="button"
-            className={`nav-tab ${activeTab === 'spec' ? 'active' : ''}`}
-            onClick={() => onTabChange('spec')}
-          >
-            <Wrench size={14} />
-            System Spec
-          </button>
-        </nav>
-
-        <div className="sim-controls">
-          <div className="sim-clock mono">
-            <Clock size={12} />
-            <span>{formatHourLabel(hourIndex, hourOfDay)}</span>
+        <div className="daybar" aria-hidden>
+          <div className="track" />
+          <div className="night" style={{ left: 0, width: '25%', borderRadius: '5px 0 0 5px' }} />
+          <div className="night" style={{ left: '75%', right: 0, borderRadius: '0 5px 5px 0' }} />
+          <div
+            className={`sun ${isNight ? 'moon' : ''}`}
+            style={{ left: `${(hourOfDay / 23) * 100}%`, transition: wrapped ? 'none' : undefined }}
+          />
+          <div className="ticks">
+            <span>00</span>
+            <span>06</span>
+            <span>12</span>
+            <span>18</span>
+            <span>23</span>
           </div>
-
-          <button
-            type="button"
-            className={`hdr-btn ${isPlaying ? '' : 'primary'}`}
-            onClick={onTogglePlay}
-          >
-            {isPlaying ? <Pause size={13} /> : <Play size={13} />}
-            <span>{isPlaying ? 'Pause' : 'Play'}</span>
-          </button>
-
-          <div className="speed-group" role="group" aria-label="Simulation speed">
-            {([1, 10, 60] as const).map((s) => (
-              <button
-                key={s}
-                type="button"
-                className={`speed-btn ${speed === s ? 'active' : ''}`}
-                onClick={() => onSpeedChange(s)}
-              >
-                {s}x
-              </button>
-            ))}
-          </div>
-
-          <button type="button" className="hdr-btn" onClick={onStepHour} title="Advance 1 simulated hour">
-            <FastForward size={13} />
-            <span>+1h</span>
-          </button>
-
-          <button
-            type="button"
-            className="hdr-btn icon-only"
-            onClick={onReset}
-            title="Reset simulation"
-            aria-label="Reset simulation"
-          >
-            <RotateCcw size={13} />
-          </button>
         </div>
+      </div>
+
+      <div className="sp1" />
+
+      <div className="transport">
+        <div className="seg speed" role="group" aria-label="Simulation speed">
+          {([1, 10, 60] as const).map((s) => (
+            <button key={s} type="button" className={speed === s ? 'on' : ''} onClick={() => onSpeedChange(s)}>
+              {s}×
+            </button>
+          ))}
+        </div>
+        <PressButton onClick={onStepHour} title="Advance 1 simulated hour">
+          <FastForward size={15} />
+          +1h
+        </PressButton>
+        <PressButton onClick={onReset} holdMs={700} title="Reset simulation" aria-label="Reset simulation">
+          <RotateCcw size={15} />
+          Reset
+        </PressButton>
+        <button type="button" className="btn play" onClick={onTogglePlay} aria-pressed={isPlaying}>
+          {isPlaying ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
+          {isPlaying ? 'Pause' : 'Play'}
+        </button>
       </div>
     </header>
   );

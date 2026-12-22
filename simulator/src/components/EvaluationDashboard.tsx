@@ -15,6 +15,8 @@ import {
 import evaluationReport from '../data/evaluation_report.json';
 import type { BenchmarkResult } from '../engine/types';
 
+const TIP = { background: '#1c2218', border: 0, borderRadius: 10, fontSize: 11.5, color: '#f5f0e3' } as const;
+
 interface EvaluationDashboardProps {
   benchmark: BenchmarkResult;
   onRerunBenchmark: () => void;
@@ -82,13 +84,13 @@ export function EvaluationDashboard({ benchmark, onRerunBenchmark }: EvaluationD
   const passCount = scorecard.filter((s) => s.pass).length;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="col-stack">
       {/* Executive Accomplishment Header */}
       <section className="card">
         <div className="card-header">
           <div>
             <h2 className="card-title">
-              <Award size={18} color="#0f766e" />
+              <Award size={18} color="#44691f" />
               Proposal Section 7 Scorecard — What We Have Accomplished
             </h2>
             <p className="card-subtitle">
@@ -107,14 +109,14 @@ export function EvaluationDashboard({ benchmark, onRerunBenchmark }: EvaluationD
 
         <div className="kpi-grid-3">
           {scorecard.map((item) => (
-            <div className="kpi-box" key={item.param} style={{ background: '#ffffff' }}>
+            <div className="kpi-box" key={item.param} >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
-                <span className="kpi-label" style={{ color: '#334155' }}>{item.param}</span>
+                <span className="kpi-label" style={{ color: '#3a4434' }}>{item.param}</span>
                 <span className={`badge ${item.pass ? 'green' : 'amber'}`}>
                   {item.pass ? 'PASS' : 'REVIEW'}
                 </span>
               </div>
-              <span className="kpi-value mono" style={{ fontSize: 18, color: item.pass ? '#0f766e' : '#b45309' }}>
+              <span className="kpi-value mono" style={{ fontSize: 18, color: item.pass ? '#44691f' : '#9a6a0a' }}>
                 {item.achieved}
               </span>
               <span className="kpi-sub">Target: {item.target}</span>
@@ -123,11 +125,11 @@ export function EvaluationDashboard({ benchmark, onRerunBenchmark }: EvaluationD
                   className="progress-fill"
                   style={{
                     width: `${item.progress}%`,
-                    background: item.pass ? '#10b981' : '#f59e0b',
+                    background: item.pass ? '#5f8f2f' : '#e2a21f',
                   }}
                 />
               </div>
-              <span style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>{item.detail}</span>
+              <span style={{ fontSize: 11, color: '#76765e', marginTop: 2 }}>{item.detail}</span>
             </div>
           ))}
         </div>
@@ -148,14 +150,14 @@ export function EvaluationDashboard({ benchmark, onRerunBenchmark }: EvaluationD
           <div className="chart-box">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={benchmark.series}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#d8cdb2" />
                 <XAxis dataKey="day" tick={{ fontSize: 10 }} interval={13} />
                 <YAxis tick={{ fontSize: 11 }} unit=" L" />
-                <Tooltip />
+                <Tooltip contentStyle={TIP} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Line type="monotone" dataKey="timerWaterL" name="Timer Baseline (Fixed)" stroke="#94a3b8" strokeWidth={2.2} strokeDasharray="5 4" dot={false} />
-                <Line type="monotone" dataKey="thresholdWaterL" name="Reactive Threshold" stroke="#f59e0b" strokeWidth={2.2} dot={false} />
-                <Line type="monotone" dataKey="edgeWaterL" name="Predictive Edge AI (Ours)" stroke="#0d9488" strokeWidth={2.8} dot={false} />
+                <Line type="monotone" dataKey="timerWaterL" name="Timer Baseline (Fixed)" stroke="#9b9a82" strokeWidth={2.2} strokeDasharray="5 4" dot={false} />
+                <Line type="monotone" dataKey="thresholdWaterL" name="Reactive Threshold" stroke="#e2a21f" strokeWidth={2.2} dot={false} />
+                <Line type="monotone" dataKey="edgeWaterL" name="Predictive Edge AI (Ours)" stroke="#5f8f2f" strokeWidth={2.8} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -174,15 +176,15 @@ export function EvaluationDashboard({ benchmark, onRerunBenchmark }: EvaluationD
           <div className="chart-box">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={benchmark.series}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#d8cdb2" />
                 <XAxis dataKey="day" tick={{ fontSize: 10 }} interval={13} />
                 <YAxis domain={[25, 70]} tick={{ fontSize: 11 }} unit="%" />
-                <Tooltip />
+                <Tooltip contentStyle={TIP} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <ReferenceArea y1={40} y2={58} fill="#10b981" fillOpacity={0.1} />
-                <Line type="monotone" dataKey="timerMoisture" name="Timer Control %" stroke="#94a3b8" strokeWidth={1.8} strokeDasharray="4 3" dot={false} />
-                <Line type="monotone" dataKey="thresholdMoisture" name="Threshold %" stroke="#f59e0b" strokeWidth={1.8} dot={false} />
-                <Line type="monotone" dataKey="edgeMoisture" name="Predictive Edge AI %" stroke="#2563eb" strokeWidth={2.4} dot={false} />
+                <ReferenceArea y1={40} y2={58} fill="#5f8f2f" fillOpacity={0.1} />
+                <Line type="monotone" dataKey="timerMoisture" name="Timer Control %" stroke="#9b9a82" strokeWidth={1.8} strokeDasharray="4 3" dot={false} />
+                <Line type="monotone" dataKey="thresholdMoisture" name="Threshold %" stroke="#e2a21f" strokeWidth={1.8} dot={false} />
+                <Line type="monotone" dataKey="edgeMoisture" name="Predictive Edge AI %" stroke="#2c7da3" strokeWidth={2.4} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -204,19 +206,19 @@ export function EvaluationDashboard({ benchmark, onRerunBenchmark }: EvaluationD
           <div className="chart-box-sm">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={modelBarData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#d8cdb2" />
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} unit="%" domain={[0, 2]} />
-                <Tooltip />
+                <Tooltip contentStyle={TIP} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="RMSE +3h (%)" fill="#0d9488" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="RMSE +6h (%)" fill="#2563eb" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Overall MAE (%)" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="RMSE +3h (%)" fill="#5f8f2f" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="RMSE +6h (%)" fill="#2c7da3" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Overall MAE (%)" fill="#e2a21f" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
 
-          <table className="data-table" style={{ marginTop: 10 }}>
+          <div className="table-wrap"><table className="data-table" style={{ marginTop: 10 }}>
             <thead>
               <tr>
                 <th>Model</th>
@@ -239,7 +241,7 @@ export function EvaluationDashboard({ benchmark, onRerunBenchmark }: EvaluationD
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </section>
 
         <section className="card">
@@ -254,14 +256,14 @@ export function EvaluationDashboard({ benchmark, onRerunBenchmark }: EvaluationD
           <div className="chart-box-sm">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={evaluationReport.sample_predictions_node2.slice(0, 36)}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#d8cdb2" />
                 <XAxis dataKey="timestamp" tickFormatter={(v: string) => v.slice(11, 16)} tick={{ fontSize: 10 }} interval={5} />
                 <YAxis domain={['auto', 'auto']} tick={{ fontSize: 11 }} unit="%" />
-                <Tooltip />
+                <Tooltip contentStyle={TIP} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Line type="monotone" dataKey="actual_3h" name="Actual +3h %" stroke="#0f172a" strokeWidth={2.3} dot={false} />
-                <Line type="monotone" dataKey="mlp_int8_3h" name="INT8 MLP +3h %" stroke="#0d9488" strokeWidth={2.2} strokeDasharray="5 2" dot={false} />
-                <Line type="monotone" dataKey="linear_3h" name="Linear +3h %" stroke="#f59e0b" strokeWidth={1.6} dot={false} />
+                <Line type="monotone" dataKey="actual_3h" name="Actual +3h %" stroke="#1c2218" strokeWidth={2.3} dot={false} />
+                <Line type="monotone" dataKey="mlp_int8_3h" name="INT8 MLP +3h %" stroke="#5f8f2f" strokeWidth={2.2} strokeDasharray="5 2" dot={false} />
+                <Line type="monotone" dataKey="linear_3h" name="Linear +3h %" stroke="#e2a21f" strokeWidth={1.6} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -272,11 +274,11 @@ export function EvaluationDashboard({ benchmark, onRerunBenchmark }: EvaluationD
           <div style={{ width: '100%', height: 150 }}>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={benchmark.series}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#d8cdb2" />
                 <XAxis dataKey="day" tick={{ fontSize: 10 }} interval={16} />
                 <YAxis domain={[50, 100]} tick={{ fontSize: 11 }} unit="%" />
-                <Tooltip />
-                <Line type="monotone" dataKey="batterySoc" name="Battery SoC %" stroke="#16a34a" strokeWidth={2.2} dot={false} />
+                <Tooltip contentStyle={TIP} />
+                <Line type="monotone" dataKey="batterySoc" name="Battery SoC %" stroke="#5f8f2f" strokeWidth={2.2} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>

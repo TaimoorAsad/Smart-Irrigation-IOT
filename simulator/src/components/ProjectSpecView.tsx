@@ -77,7 +77,7 @@ export function ProjectSpecView({ onJumpToPreset }: ProjectSpecViewProps) {
   const totalCost = BOM_ITEMS.reduce((sum, i) => sum + i.cost, 0);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="col-stack">
       {/* Hardware BOM + Risks */}
       <div className="two-col-grid">
         <section className="card">
@@ -88,7 +88,7 @@ export function ProjectSpecView({ onJumpToPreset }: ProjectSpecViewProps) {
             </div>
             <span className="badge emerald mono">Total ≈ ${totalCost} USD</span>
           </div>
-          <table className="data-table">
+          <div className="table-wrap"><table className="data-table">
             <thead>
               <tr>
                 <th>Component</th>
@@ -100,29 +100,29 @@ export function ProjectSpecView({ onJumpToPreset }: ProjectSpecViewProps) {
               {BOM_ITEMS.map((row) => (
                 <tr key={row.item}>
                   <td style={{ fontWeight: 600 }}>{row.item}</td>
-                  <td style={{ color: '#475569' }}>{row.purpose}</td>
+                  <td style={{ color: '#3a4434' }}>{row.purpose}</td>
                   <td className="mono" style={{ textAlign: 'right' }}>${row.cost}</td>
                 </tr>
               ))}
               <tr>
                 <td colSpan={2} style={{ fontWeight: 700 }}>Estimated Total Prototype Cost</td>
-                <td className="mono" style={{ textAlign: 'right', fontWeight: 700, color: '#0f766e' }}>${totalCost}</td>
+                <td className="mono" style={{ textAlign: 'right', fontWeight: 700, color: '#44691f' }}>${totalCost}</td>
               </tr>
             </tbody>
-          </table>
+          </table></div>
         </section>
 
         <section className="card">
           <div className="card-header">
             <div>
               <h2 className="card-title">
-                <ShieldCheck size={16} color="#0f766e" />
+                <ShieldCheck size={16} color="#44691f" />
                 Risks &amp; Mitigations (Interactive)
               </h2>
               <p className="card-subtitle">Jump directly into the Live Simulator to demonstrate each mitigation.</p>
             </div>
           </div>
-          <table className="data-table">
+          <div className="table-wrap"><table className="data-table">
             <thead>
               <tr>
                 <th>Risk</th>
@@ -134,12 +134,12 @@ export function ProjectSpecView({ onJumpToPreset }: ProjectSpecViewProps) {
               {RISKS.map((r) => (
                 <tr key={r.risk}>
                   <td style={{ fontWeight: 600 }}>{r.risk}</td>
-                  <td style={{ color: '#475569' }}>{r.mitigation}</td>
+                  <td style={{ color: '#3a4434' }}>{r.mitigation}</td>
                   <td>
                     <button
                       type="button"
-                      className="btn"
-                      style={{ padding: '4px 8px', fontSize: 11, whiteSpace: 'nowrap' }}
+                      className="btn sm"
+                      
                       onClick={() => onJumpToPreset(r.presetId)}
                     >
                       {r.actionLabel} <ArrowUpRight size={12} />
@@ -148,7 +148,7 @@ export function ProjectSpecView({ onJumpToPreset }: ProjectSpecViewProps) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </section>
       </div>
 
@@ -158,13 +158,13 @@ export function ProjectSpecView({ onJumpToPreset }: ProjectSpecViewProps) {
           <div className="card-header">
             <div>
               <h2 className="card-title">
-                <FileCode2 size={16} color="#0f766e" />
+                <FileCode2 size={16} color="#44691f" />
                 Implemented Project Files &amp; Firmware Artifacts
               </h2>
               <p className="card-subtitle">Everything proposed in the Word document has been implemented in this repository.</p>
             </div>
           </div>
-          <table className="data-table">
+          <div className="table-wrap"><table className="data-table">
             <thead>
               <tr>
                 <th>File / Directory</th>
@@ -174,14 +174,14 @@ export function ProjectSpecView({ onJumpToPreset }: ProjectSpecViewProps) {
             <tbody>
               {DELIVERABLES.map((d) => (
                 <tr key={d.path}>
-                  <td className="mono" style={{ fontSize: 11.5, fontWeight: 600, color: '#0f766e', whiteSpace: 'nowrap' }}>
+                  <td className="mono" style={{ fontSize: 11.5, fontWeight: 600, color: '#44691f', whiteSpace: 'nowrap' }}>
                     {d.path}
                   </td>
-                  <td style={{ color: '#475569' }}>{d.desc}</td>
+                  <td style={{ color: '#3a4434' }}>{d.desc}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </section>
 
         <section className="card">
@@ -194,7 +194,7 @@ export function ProjectSpecView({ onJumpToPreset }: ProjectSpecViewProps) {
               <CheckCircle2 size={12} /> 10/10 Weeks Delivered
             </span>
           </div>
-          <table className="data-table">
+          <div className="table-wrap"><table className="data-table">
             <thead>
               <tr>
                 <th style={{ width: 78 }}>Week</th>
@@ -211,7 +211,7 @@ export function ProjectSpecView({ onJumpToPreset }: ProjectSpecViewProps) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </section>
       </div>
     </div>
